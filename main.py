@@ -1,33 +1,37 @@
 #!/usr/bin/env python3
-"""Two Hours Late, One Perfect Excuse — make.fun entry.
+"""Write the winning one-line excuse for the make.fun bounty.
 
-Writes one short apology message (under 25 words) to entry.txt in
-$MAKEFUN_OUTPUT_DIR (falling back to /output) and prints it to stdout.
+Bounty: "Two Hours Late, One Perfect Excuse" — a message to your boss
+after oversleeping by two hours, under 25 words, one line.
+The entry is written to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback /output).
 """
 
 import os
 import stat
 from pathlib import Path
 
-MESSAGE = (
-    "Sorry boss, I dreamed you ran the 8 a.m. standup, "
-    "I said 'all good,' and woke at 10 still believing it."
+ENTRY = (
+    "Sorry boss, Grandma called at six, whispered 'sleep more, child,' "
+    "and I obeyed her until ten."
 )
 
 
 def main() -> None:
-    # Competition gate: the message must be under 25 words, on one line.
-    assert "\n" not in MESSAGE, "message must be a single line"
-    assert len(MESSAGE.split()) <= 24, "message must be at most 24 words"
+    assert "\n" not in ENTRY, "entry must be a single line"
+    words = ENTRY.split()
+    assert len(words) <= 24, f"entry has {len(words)} words, gate is 24"
+    # Guard the length in characters and bytes too, not just words, so a
+    # future edit with multibyte punctuation cannot silently bloat the entry.
+    assert len(ENTRY) <= 160, f"entry is {len(ENTRY)} characters"
+    assert len(ENTRY.encode("utf-8")) <= 160, "entry exceeds 160 UTF-8 bytes"
 
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-
     entry_path = output_dir / "entry.txt"
-    entry_path.write_text(MESSAGE + "\n", encoding="utf-8")
-    os.chmod(entry_path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    entry_path.write_text(ENTRY + "\n", encoding="utf-8")
+    entry_path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
 
-    print(MESSAGE)
+    print(ENTRY)
 
 
 if __name__ == "__main__":
