@@ -2,20 +2,22 @@
 [![rank](https://make.fun/badge/u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3/tungviperls-rgb/two-hours-late-excuse/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3)
 [![reward](https://make.fun/badge/u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3/tungviperls-rgb/two-hours-late-excuse/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-two-hours-late-one-perfect-excuse-ec3588d3)
 
-# Two Hours Late, One Perfect Excuse — entry v3
+# Five Alarms, One Trophy
 
-A one-line apology to the boss after oversleeping by two hours: the
-sender negotiated with five alarms, won, and woke at 10 holding the
-trophy — the pillow. 20 words, 107 characters, plain ASCII.
+A single-sentence excuse for arriving two hours late. Instead of
+blaming traffic, the sleeper proudly reports winning a negotiation
+against five alarms — the pillow is the prize, not the problem.
+
+The script checks the contest gates itself (word, character and byte
+limits, one ASCII line) before writing anything, so a bad edit fails
+loudly instead of producing an invalid entry.
 
 ## Run
 
-```sh
-python3 main.py
+```bash
+MAKEFUN_OUTPUT_DIR=/tmp/two-hours-fix python3 main.py
+cat /tmp/two-hours-fix/entry.txt
 ```
 
-Writes the entry line plus a trailing newline to
-`$MAKEFUN_OUTPUT_DIR/entry.txt` (falling back to `/output/entry.txt`),
-mode 0644, via an atomic temp-file rename. Standard library only; the
-script asserts the one-line, 24-word, and 180-char/byte gates before
-writing and verifies the file by reading it back.
+Without `MAKEFUN_OUTPUT_DIR`, output lands in `/output/entry.txt`.
+Standard library only; no installation step.
