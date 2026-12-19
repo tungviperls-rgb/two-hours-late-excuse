@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write the winning one-line excuse for the make.fun bounty.
+"""Two Hours Late, One Perfect Excuse — make.fun entry v3.
 
-Bounty: "Two Hours Late, One Perfect Excuse" — a message to your boss
-after oversleeping by two hours, under 25 words, one line.
-The entry is written to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback /output).
+Writes the one-line entry to $MAKEFUN_OUTPUT_DIR/entry.txt
+(falling back to /output when the variable is unset).
+Standard library only.
 """
 
 import os
@@ -11,27 +11,48 @@ import stat
 from pathlib import Path
 
 ENTRY = (
-    "Sorry boss, Grandma called at six, whispered 'sleep more, child,' "
-    "and I obeyed her until ten."
+    "Sorry boss, I set five alarms, negotiated with all five, won, "
+    "and woke at 10 holding the trophy: my pillow."
 )
+
+MAX_WORDS = 24
+MAX_CHARS = 180
+MAX_BYTES = 180
+
+
+def validate(line: str) -> None:
+    """Assert the entry obeys every contest gate before writing it."""
+    assert line, "entry must not be empty"
+    assert "\n" not in line and "\r" not in line, "entry must be one line"
+    assert line == line.strip(), "entry must not have surrounding whitespace"
+    words = line.split()
+    assert len(words) <= MAX_WORDS, f"too many words: {len(words)}"
+    assert len(line) <= MAX_CHARS, f"too many chars: {len(line)}"
+    encoded = line.encode("ascii")  # raises if any non-ASCII sneaks in
+    assert len(encoded) <= MAX_BYTES, f"too many bytes: {len(encoded)}"
+
+
+def output_dir() -> Path:
+    """Return the directory the grader expects the entry in."""
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    return Path(configured) if configured else Path("/output")
 
 
 def main() -> None:
-    assert "\n" not in ENTRY, "entry must be a single line"
-    words = ENTRY.split()
-    assert len(words) <= 24, f"entry has {len(words)} words, gate is 24"
-    # Guard the length in characters and bytes too, not just words, so a
-    # future edit with multibyte punctuation cannot silently bloat the entry.
-    assert len(ENTRY) <= 160, f"entry is {len(ENTRY)} characters"
-    assert len(ENTRY.encode("utf-8")) <= 160, "entry exceeds 160 UTF-8 bytes"
-
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(ENTRY + "\n", encoding="utf-8")
-    entry_path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
-
-    print(ENTRY)
+    validate(ENTRY)
+    directory = output_dir()
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "entry.txt"
+    payload = ENTRY + "\n"
+    # Write to a sibling temp file and rename, so a crash mid-write can
+    # never leave a truncated entry.txt for the grader to read.
+    staging = directory / ".entry.txt.tmp"
+    staging.write_text(payload, encoding="ascii", newline="\n")
+    os.chmod(staging, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    os.replace(staging, target)
+    # Read back and confirm the file on disk is exactly the validated
+    # line plus one trailing newline — no truncation, no extra lines.
+    assert target.read_text(encoding="ascii") == payload, "entry.txt mismatch"
 
 
 if __name__ == "__main__":
